@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Nero - StartSmart</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Tahoma", "Segoe UI", sans-serif; }
+  body {
+    background: #2a2a2a;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .nero-window {
+    width: 1000px;
+    height: 650px;
+    background: #ece9d8;
+    border: 1px solid #0a246a;
+    border-radius: 6px 6px 0 0;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .title-bar {
+    background: linear-gradient(to bottom, #0a58b4 0%, #0a3d8f 50%, #0a58b4 100%);
+    color: white;
+    padding: 4px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: bold;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+  }
+  .title-bar-left { display: flex; align-items: center; gap: 6px; }
+  .nero-logo {
+    width: 18px; height: 18px;
+    background: radial-gradient(circle, #ff6b00, #c0392b);
+    border-radius: 50%;
+    box-shadow: inset 0 0 4px rgba(255,255,255,0.6);
+  }
+  .window-controls { display: flex; gap: 2px; }
+  .win-btn {
+    width: 22px; height: 20px;
+    background: linear-gradient(to bottom, #e8e8e8, #b0b0b0);
+    border: 1px solid #404040;
+    border-radius: 3px;
+    color: #000;
+    font-size: 11px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  .win-btn:hover { background: linear-gradient(to bottom, #fff, #c0c0c0); }
+  .win-btn.close:hover { background: #e04040; color: white; }
+
+  .menu-bar {
+    background: #ece9d8;
+    border-bottom: 1px solid #aca899;
+    padding: 2px 4px;
+    display: flex;
+    gap: 2px;
+    font-size: 12px;
+  }
+  .menu-item {
+    padding: 3px 10px;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+  .menu-item:hover { background: #316ac5; color: white; }
+
+  .toolbar {
+    background: linear-gradient(to bottom, #f5f3ea, #d8d4c4);
+    border-bottom: 1px solid #aca899;
+    padding: 4px 8px;
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+  .tool-btn {
+    padding: 4px 10px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: #333;
+  }
+  .tool-btn:hover {
+    background: linear-gradient(to bottom, #fff, #e0e0e0);
+    border-color: #a0a0a0;
+  }
+  .tool-icon {
+    width: 16px; height: 16px;
+    display: inline-block;
+  }
+  .icon-new { background: linear-gradient(45deg, #ffd700, #ff8c00); border-radius: 2px; }
+  .icon-open { background: linear-gradient(45deg, #c0a060, #8b6914); border-radius: 2px; }
+  .icon-save { background: linear-gradient(45deg, #4a90e2, #2060a0); border-radius: 2px; }
+  .icon-burn { background: radial-gradient(circle, #ff4500, #8b0000); border-radius: 50%; }
+  .icon-copy { background: linear-gradient(45deg, #90ee90, #228b22); border-radius: 2px; }
+  .icon-help { background: radial-gradient(circle, #4169e1, #000080); border-radius: 50%; color: white; font-weight: bold; font-size: 10px; text-align: center; line-height: 16px; }
+  .main-content {
+    flex: 1;
+    display: flex;
+    background: linear-gradient(to bottom, #ffffff 0%, #e8e8e8 100%);
+    overflow: hidden;
+  }
+  .sidebar {
+    width: 260px;
+    background: linear-gradient(to bottom, #f8f6f0, #d4d0c0);
+    border-right: 1px solid #aca899;
+    padding: 10px 0;
+    overflow-y: auto;
+  }
+  .sidebar-header {
+    padding: 6px 14px;
+    font-size: 11px;
+    color: #666;
+    text-transform: uppercase;
+    font-weight: bold;
+    border-bottom: 1px solid #c0c0c0;
+    margin-bottom: 4px;
+  }
+  .category {
+    padding: 8px 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: #222;
+    border-left: 3px solid transparent;
+    transition: all 0.15s;
+  }
+  .category:hover {
+    background: linear-gradient(to right, #e8e4d4, transparent);
+  }
+  .category.active {
+    background: linear-gradient(to right, #cfe0f5, #e8e4d4);
+    border-left-color: #316ac5;
+    font-weight: bold;
+    color: #0a3d8f;
+  }
+  .cat-icon {
+    width: 22px; height: 22px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 11px;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+  .ic-data { background: linear-gradient(135deg, #4a90e2, #1e5a9e); }
+  .ic-audio { background: linear-gradient(135deg, #e74c3c, #8b0000); }
+  .ic-video { background: linear-gradient(135deg, #9b59b6, #4a148c); }
+  .ic-copy { background: linear-gradient(135deg, #27ae60, #145a32); }
+  .ic-image { background: linear-gradient(135deg, #f39c12, #7e4a00); }
+  .ic-extras { background: linear-gradient(135deg, #34495e, #1a252f); }
+
+  .work-area {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><rect width='40' height='40' fill='%23fafafa'/><circle cx='20' cy='20' r='1' fill='%23e0e0e0'/></svg>");
+  }
+  .welcome-banner {
+    background: linear-gradient(135deg, #0a58b4, #0a3d8f);
+    color: white;
+    padding: 20px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 12px rgba(10,60,120,0.3);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .disc-icon-big {
+    width: 80px; height: 80px;
+    background: radial-gradient(circle at 30% 30%, #e0e0e0, #808080 40%, #404040 60%, #202020);
+    border-radius: 50%;
+    position: relative;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4), inset 0 0 20px rgba(255,255,255,0.2);
+    flex-shrink: 0;
+  }
+  .disc-icon-big::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 20px; height: 20px;
+    background: #ece9d8;
+    border-radius: 50%;
+    border: 2px solid #666;
+  }
+  .welcome-text h2 { font-size: 18px; margin-bottom: 6px; }
+  .welcome-text p { font-size: 12px; opacity: 0.9; line-height: 1.5; }
+
+  .tasks-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .task-card {
+    background: white;
+    border: 1px solid #c0c0c0;
+    border-radius: 4px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+  }
+  .task-card:hover {
+    background: linear-gradient(to bottom, #fff, #e8f0ff);
+    border-color: #316ac5;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+  }
+  .task-icon {
+    width: 40px; height: 40px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 20px;
+    font-weight: bold;
+  }
+  .task-title { font-size: 12px; font-weight: bold; color: #222; }
+  .task-desc { font-size: 10px; color: #666; line-height: 1.4; }
+
+  .status-bar {
+    background: linear-gradient(to bottom, #ece9d8, #d4d0c0);
+    border-top: 1px solid #fff;
+    padding: 4px 10px;
+    font-size: 11px;
+    color: #333;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .status-left, .status-right { display: flex; gap: 15px; align-items: center; }
+  .status-indicator {
+    width: 8px; height: 8px;
+    background: #27ae60;
+    border-radius: 50%;
+    box-shadow: 0 0 4px #27ae60;
+  }
+
+  .dialog-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+  }
+  .dialog-overlay.show { display: flex; }
+  .dialog {
+    background: #ece9d8;
+    border: 2px solid #0a246a;
+    border-radius: 6px 6px 0 0;
+    width: 420px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  }
+  .dialog-title {
+    background: linear-gradient(to bottom, #0a58b4, #0a3d8f);
+    color: white;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: bold;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .dialog-body { padding: 20px; font-size: 12px; color: #222; line-height: 1.6; }
+  .dialog-footer {
+    padding: 10px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    border-top: 1px solid #c0c0c0;
+  }
+  .btn {
+    padding: 5px 18px;
+    background: linear-gradient(to bottom, #f5f3ea, #d8d4c4);
+    border: 1px solid #7a7a6a;
+    border-radius: 3px;
+    font-size: 11px;
+    cursor: pointer;
+    min-width: 80px;
+  }
+  .btn:hover { background: linear-gradient(to bottom, #fff, #e0dcc8); }
+  .btn-primary { background: linear-gradient(to bottom, #4a90e2, #1e5a9e); color: white; border-color: #0a3d8f; }
+  .btn-primary:hover { background: linear-gradient(to bottom, #6aa8f2, #2e6aae); }
+
+  .progress-section {
+    margin-top: 20px;
+    background: white;
+    border: 1px solid #c0c0c0;
+    border-radius: 4px;
+    padding: 14px;
+    display: none;
+  }
+  .progress-section.active { display: block; }
+  .progress-label {
+    font-size: 11px;
+    color: #333;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .progress-bar {
+    height: 18px;
+    background: #e0e0e0;
+    border: 1px solid #808080;
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(to bottom, #4a90e2, #1e5a9e);
+    width: 0%;
+    transition: width 0.3s;
+    background-image: repeating-linear-gradient(45deg, transparent, transparent 6px, rgba(255,255,255,0.2) 6px, rgba(255,255,255,0.2) 12px);
+  }
+</style>
+</head>
+<body>
+
+<div class="nero-window">
+  <div class="title-bar">
+    <div class="title-bar-left">
+      <div class="nero-logo"></div>
+      <span>Nero - StartSmart</span>
+    </div>
+    <div class="window-controls">
+      <button class="win-btn">_</button>
+      <button class="win-btn">□</button>
+      <button class="win-btn close">×</button>
+    </div>
+  </div>
+
+  <div class="menu-bar">
+    <div class="menu-item">Файл</div>
+    <div class="menu-item">Правка</div>
+    <div class="menu-item">Вид</div>
+    <div class="menu-item">Рекордер</div>
+    <div class="menu-item">Сервис</div>
+    <div class="menu-item">Справка</div>
+  </div>
+
+  <div class="toolbar">
+    <button class="tool-btn"><span class="tool-icon icon-new"></span>Новый</button>
+    <button class="tool-btn"><span class="tool-icon icon-open"></span>Открыть</button>
+    <button class="tool-btn"><span class="tool-icon icon-save"></span>Сохранить</button>
+    <button class="tool-btn" onclick="startBurn()"><span class="tool-icon icon-burn"></span>Запись</button>
+    <button class="tool-btn"><span class="tool-icon icon-copy"></span>Копировать</button>
+    <div style="flex:1"></div>
+    <button class="tool-btn"><span class="tool-icon icon-help">?</span>Справка</button>
+  </div>
+
+  <div class="main-content">
+    <div class="sidebar">
+      <div class="sidebar-header">Задачи Nero</div>
+      <div class="category active" data-cat="data">
+        <div class="cat-icon ic-data">💿</div>
+        <div>Данные</div>
+      </div>
+      <div class="category" data-cat="audio">
+        <div class="cat-icon ic-audio">🎵</div>
+        <div>Аудио</div>
+      </div>
+      <div class="category" data-cat="video">
+        <div class="cat-icon ic-video">🎬</div>
+        <div>Видео</div>
+      </div>
+      <div class="category" data-cat="copy">
+        <div class="cat-icon ic-copy">📋</div>
+        <div>Копирование</div>
+      </div>
+      <div class="category" data-cat="image">
+        <div class="cat-icon ic-image">📀</div>
+        <div>Образ диска</div>
+      </div>
+      <div class="category" data-cat="extras">
+        <div class="cat-icon ic-extras">⚙</div>
+        <div>Дополнительно</div>
+      </div>
+    </div>
+
+    <div class="work-area">
+      <div class="welcome-banner">
+        <div class="disc-icon-big"></div>
+        <div class="welcome-text">
+          <h2>Добро пожаловать в Nero</h2>
+          <p>Выберите задачу для начала работы. Nero поддерживает запись CD, DVD и Blu-ray дисков, создание аудио-компиляций, копирование дисков и работу с образами.</p>
+        </div>
+      </div>
+
+      <div class="tasks-grid" id="tasksGrid">
+      </div>
+
+      <div class="progress-section" id="progressSection">
+        <div class="progress-label">
+          <span id="progressText">Инициализация...</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="status-bar">
+    <div class="status-left">
+      <div class="status-indicator"></div>
+      <span>Рекордер готов</span>
+      <span>|</span>
+      <span>HL-DT-ST DVDRAM GH24NSD5</span>
+    </div>
+    <div class="status-right">
+      <span>Диск: пустой</span>
+      <span>Свободно: 4.7 ГБ</span>
+    </div>
+  </div>
+</div>
+
+<div class="dialog-overlay" id="dialogOverlay">
+  <div class="dialog">
+    <div class="dialog-title">
+      <span id="dialogTitle">Nero</span>
+      <button class="win-btn close" onclick="closeDialog()" style="width:18px;height:18px;font-size:10px;">×</button>
+    </div>
+    <div class="dialog-body" id="dialogBody">
+      Сообщение
+    </div>
+    <div class="dialog-footer">
+      <button class="btn btn-primary" onclick="closeDialog()">OK</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const tasks = {
+    data: [
+      { icon: '💿', color: '#4a90e2', title: 'CD с данными', desc: 'Создать новый компакт-диск с файлами и папками' },
+      { icon: '📀', color: '#1e5a9e', title: 'DVD с данными', desc: 'Создать DVD-диск ёмкостью до 4.7 ГБ' },
+      { icon: '💾', color: '#34495e', title: 'Blu-ray диск', desc: 'Запись на Blu-ray до 25/50 ГБ' },
+      { icon: '📁', color: '#27ae60', title: 'Мультисессия', desc: 'Добавить данные к существующему диску' },
+      { icon: '🎯', color: '#e67e22', title: 'Загрузочный диск', desc: 'Создать загрузочный CD/DVD' },
+      { icon: '📊', color: '#9b59b6', title: 'DiscSpeed', desc: 'Тест скорости и качества привода' }
+    ],
+    audio: [
+      { icon: '🎵', color: '#e74c3c', title: 'Аудио CD', desc: 'Создать стандартный аудио-диск для проигрывателя' },
+      { icon: '🎼', color: '#c0392b', title: 'MP3 CD', desc: 'Диск с MP3-файлами (до 10 часов музыки)' },
+      { icon: '🎤', color: '#8b0000', title: 'DVD-Audio', desc: 'Высококачественный аудио DVD' },
+      { icon: '🔊', color: '#d35400', title: 'Запись с винила', desc: 'Оцифровка грампластинок' },
+      { icon: '🎧', color: '#e67e22', title: 'Нормализация', desc: 'Выравнивание громкости треков' },
+      { icon: '📻', color: '#f39c12', title: 'Радио', desc: 'Запись интернет-радио' }
+    ],
+    video: [
+      { icon: '🎬', color: '#9b59b6', title: 'Видео DVD', desc: 'Создать DVD-видео с меню' },
+      { icon: '📹', color: '#8e44ad', title: 'AVCHD', desc: 'Видео высокого разрешения' },
+      { icon: '🎞', color: '#6c3483', title: 'Blu-ray Video', desc: 'Full HD видео на Blu-ray' },
+      { icon: '🎥', color: '#4a148c', title: 'Слайд-шоу', desc: 'Фотографии с музыкой' },
+      { icon: '✂', color: '#c0392b', title: 'Редактор', desc: 'Монтаж видеоматериалов' },
+      { icon: '📺', color: '#2c3e50', title: 'Конвертер', desc: 'Преобразование видеоформатов' }
+    ],
+    copy: [
+      { icon: '📋', color: '#27ae60', title: 'Копия диска', desc: 'Копирование CD/DVD "один к одному"' },
+      { icon: '🔄', color: '#229954', title: 'Копирование', desc: 'Копирование с выбором параметров' },
+      { icon: '💽', color: '#1e8449', title: 'На жёсткий диск', desc: 'Создать образ диска на ПК' },
+      { icon: '📑', color: '#145a32', title: 'С диска на диск', desc: 'Прямое копирование между приводами' },
+      { icon: '🎯', color: '#196f3d', title: 'Копирование аудио', desc: 'Извлечение треков (CD-DA)' },
+      { icon: '🛡', color: '#0b5345', title: 'Защита от копий', desc: 'Настройки защиты дисков' }
+    ],
+    image: [
+      { icon: '📀', color: '#f39c12', title: 'Записать образ', desc: 'Записать ISO/NRG на диск' },
+      { icon: '💿', color: '#e67e22', title: 'Создать образ', desc: 'Сохранить диск как ISO-файл' },
+      { icon: '🔍', color: '#d35400', title: 'Монтировать', desc: 'Виртуальный привод для образа' },
+      { icon: '🗜', color: '#a04000', title: 'Сжать образ', desc: 'Уменьшить размер ISO' },
+      { icon: '🔐', color: '#873600', title: 'Шифрование', desc: 'Защита образа паролем' },
+      { icon: '📂', color: '#784212', title: 'Конвертер', desc: 'Преобразование NRG ↔ ISO' }
+    ],
+    extras: [
+      { icon: '⚙', color: '#34495e', title: 'Настройки', desc: 'Параметры программы Nero' },
+      { icon: '🔧', color: '#2c3e50', title: 'Драйверы', desc: 'Управление ASPI/драйверами' },
+      { icon: '📊', color: '#1a252f', title: 'Информация', desc: 'Сведения о системе и приводах' },
+      { icon: '🔄', color: '#4a6572', title: 'Обновления', desc: 'Проверить наличие обновлений' },
+      { icon: '📖', color: '#5d6d7e', title: 'Руководство', desc: 'Справка по программе' },
+      { icon: 'ℹ', color: '#85929e', title: 'О программе', desc: 'Версия Nero и лицензия' }
+    ]
+  };
+
+  const grid = document.getElementById('tasksGrid');
+  const categories = document.querySelectorAll('.category');
+
+  function renderTasks(cat) {
+    grid.innerHTML = '';
+    tasks[cat].forEach(t => {
+      const card = document.createElement('div');
+      card.className = 'task-card';
+      card.innerHTML = `
+        <div class="task-icon" style="background:linear-gradient(135deg, ${t.color}, ${t.color}dd)">${t.icon}</div>
+        <div class="task-title">${t.title}</div>
+        <div class="task-desc">${t.desc}</div>
+      `;
+      card.onclick = () => startTask(t.title);
+      grid.appendChild(card);
+    });
+  }
+
+  categories.forEach(cat => {
+    cat.onclick = () => {
+      categories.forEach(c => c.classList.remove('active'));
+      cat.classList.add('active');
+      renderTasks(cat.dataset.cat);
+    };
+  });
+
+  renderTasks('data');
+
+  function showDialog(title, body) {
+    document.getElementById('dialogTitle').textContent = title;
+    document.getElementById('dialogBody').innerHTML = body;
+    document.getElementById('dialogOverlay').classList.add('show');
+  }
+  function closeDialog() {
+    document.getElementById('dialogOverlay').classList.remove('show');
+  }
+
+  function startTask(name) {
+    showDialog('Nero — ' + name, `
+      <p>Вы выбрали задачу: <b>${name}</b></p>
+      <p style="margin-top:10px;">В реальном приложении здесь открылся бы мастер создания проекта. Для демонстрации интерфейса доступна анимация процесса записи.</p>
+      <p style="margin-top:10px;color:#666;font-size:11px;">Нажмите кнопку «Запись» на панели инструментов для запуска имитации.</p>
+    `);
+  }
+
+  function startBurn() {
+    const section = document.getElementById('progressSection');
+    const fill = document.getElementById('progressFill');
+    const text = document.getElementById('progressText');
+    const percent = document.getElementById('progressPercent');
+    section.classList.add('active');
+    let p = 0;
+    const stages = [
+      'Подготовка файлов...',
+      'Создание файловой системы UDF...',
+      'Запись сессии...',
+      'Запись данных (4.2x)...',
+      'Финализация диска...',
+      'Проверка записи...',
+      'Готово!'
+    ];
+    fill.style.width = '0%';
+    const interval = setInterval(() => {
+      p += Math.random() * 4 + 1;
+      if (p >= 100) {
+        p = 100;
+        clearInterval(interval);
+        setTimeout(() => {
+          showDialog('Запись завершена', '✅ Диск успешно записан и проверен.<br><br>Объём данных: 684 МБ<br>Скорость: 4.2x<br>Время: 4 мин 32 сек');
+        }, 400);
+      }
+      fill.style.width = p + '%';
+      const stageIdx = Math.min(Math.floor(p / 16), stages.length - 1);
+      text.textContent = stages[stageIdx];
+      percent.textContent = Math.floor(p) + '%';
+    }, 150);
+  }
+</script>
+
+</body>
+</html>
